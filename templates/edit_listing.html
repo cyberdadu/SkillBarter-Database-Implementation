@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Listing - SkillBarter{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <a href="/listing/{{ listing.id }}/" class="btn btn-outline mb-2">← Back to Listing</a>
+
+    <div class="card">
+        <h2 style="color: var(--primary); margin-bottom: 1.5rem;">Edit Listing</h2>
+
+        <!-- Display form errors -->
+        {% if form.non_field_errors %}
+            <div style="background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <strong>Error</strong>
+                {% for error in form.non_field_errors %}
+                    <p style="margin: 0.5rem 0;">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Title -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_title" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Title</label>
+                <input type="text" name="title" id="id_title" placeholder="e.g., I can teach you Python" required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box;"
+                    value="{{ listing.title }}">
+                {% if form.title.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">
+                        {% for error in form.title.errors %}{{ error }}{% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Description -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_description" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Description</label>
+                <textarea name="description" id="id_description" placeholder="Describe what you're offering and what you're looking for..." rows="5" required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box; font-family: inherit;">{{ listing.description }}</textarea>
+                {% if form.description.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">
+                        {% for error in form.description.errors %}{{ error }}{% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Offered Skill -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_offered_skill" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Skill You're Offering</label>
+                <select name="offered_skill" id="id_offered_skill" required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                    <option value="">-- Select a skill --</option>
+                    {% for skill in skills %}
+                        <option value="{{ skill.id }}" {% if listing.offered_skill.id == skill.id %}selected{% endif %}>
+                            {{ skill.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if form.offered_skill.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">
+                        {% for error in form.offered_skill.errors %}{{ error }}{% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Desired Skill -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_desired_skill" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Skill You're Looking For</label>
+                <select name="desired_skill" id="id_desired_skill" required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                    <option value="">-- Select a skill --</option>
+                    {% for skill in skills %}
+                        <option value="{{ skill.id }}" {% if listing.desired_skill.id == skill.id %}selected{% endif %}>
+                            {{ skill.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if form.desired_skill.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">
+                        {% for error in form.desired_skill.errors %}{{ error }}{% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Status -->
+            <div style="margin-bottom: 2rem;">
+                <label for="id_status" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Status</label>
+                <select name="status" id="id_status" required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                    <option value="active" {% if listing.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="pending" {% if listing.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="completed" {% if listing.status == 'completed' %}selected{% endif %}>Completed</option>
+                </select>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Active listings are visible to other users</p>
+                {% if form.status.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">
+                        {% for error in form.status.errors %}{{ error }}{% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Submit and Cancel Buttons -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <a href="/listing/{{ listing.id }}/" class="btn btn-outline" style="text-align: center;">Cancel</a>
+                <button type="submit" class="btn btn-primary">✓ Save Changes</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Delete Option -->
+    <div class="card mt-2" style="background: #f8f9fa; border-left: 4px solid #dc3545;">
+        <h4 style="color: #dc3545; margin-bottom: 1rem;">⚠️ Danger Zone</h4>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">Deleting this listing is permanent and cannot be undone.</p>
+        <a href="/listing/{{ listing.id }}/delete/" class="btn" style="background: #dc3545; color: white;">Delete Listing</a>
+    </div>
+</div>
+{% endblock %}

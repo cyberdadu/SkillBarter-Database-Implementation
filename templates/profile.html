@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile.user.username }}'s Profile - SkillBarter{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <!-- Profile Header -->
+    <div class="card" style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div>
+                <h1 style="margin: 0 0 0.5rem 0; font-size: 2.5rem;">{{ profile.user.get_full_name|default:profile.user.username }}</h1>
+                <p style="margin: 0 0 1rem 0; opacity: 0.9;">@{{ profile.user.username }}</p>
+                
+                <div style="display: flex; gap: 2rem; margin-bottom: 1rem;">
+                    <div>
+                        <p style="margin: 0; font-size: 0.9rem; opacity: 0.8;">Listings Posted</p>
+                        <p style="margin: 0; font-size: 1.5rem; font-weight: bold;">{{ listings_count }}</p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 0.9rem; opacity: 0.8;">Rating</p>
+                        <p style="margin: 0; font-size: 1.5rem; font-weight: bold;">{{ profile.rating|floatformat:1 }} ★</p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 0.9rem; opacity: 0.8;">Member Since</p>
+                        <p style="margin: 0; font-size: 1.5rem; font-weight: bold;">{{ profile.created_at|date:"Y" }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            {% if request.user.profile == profile %}
+                <a href="/profile/edit/" class="btn btn-light">✏️ Edit Profile</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Profile Details -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+        <!-- Main Content -->
+        <div>
+            <!-- Bio -->
+            <div class="card">
+                <h3 style="color: var(--primary); margin-bottom: 1rem;">👤 About</h3>
+                <p>{{ profile.bio|default:"No bio added yet." }}</p>
+                {% if profile.location %}
+                    <p style="margin-top: 1rem; color: var(--text-muted);">📍 {{ profile.location }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Skills -->
+            <div class="card mt-2">
+                <h3 style="color: var(--primary); margin-bottom: 1rem;">🎯 Skills ({{ profile.skills.count }})</h3>
+                
+                {% if profile.skills.all %}
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        {% for skill in profile.skills.all %}
+                            <span class="badge" style="background: var(--primary); color: white; padding: 0.5rem 1rem;">
+                                {{ skill.name }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No skills added yet.</p>
+                    {% if request.user.profile == profile %}
+                        <a href="/profile/edit/" class="btn mt-1">Add Skills</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <!-- Recent Listings -->
+            <div class="card mt-2">
+                <h3 style="color: var(--primary); margin-bottom: 1rem;">📋 Recent Listings ({{ recent_listings.count }})</h3>
+                
+                {% if recent_listings %}
+                    <div style="display: grid; gap: 1rem;">
+                        {% for listing in recent_listings %}
+                            <div style="padding: 1rem; background: var(--light); border-radius: 8px; border-left: 4px solid var(--primary);">
+                                <h4 style="margin: 0 0 0.5rem 0;">
+                                    <a href="/listing/{{ listing.id }}/" style="color: var(--primary); text-decoration: none;">
+                                        {{ listing.title }}
+                                    </a>
+                                </h4>
+                                <p style="margin: 0.5rem 0; color: var(--text-muted); font-size: 0.9rem;">
+                                    Offering <strong>{{ listing.offered_skill.name }}</strong> for <strong>{{ listing.desired_skill.name }}</strong>
+                                </p>
+                                <p style="margin: 0.5rem 0 0 0; color: var(--text-muted); font-size: 0.85rem;">
+                                    Posted {{ listing.created_at|date:"M d, Y" }}
+                                </p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No listings yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+            <!-- Contact Info (only shown to authenticated users) -->
+            {% if request.user.is_authenticated %}
+                <div class="card">
+                    <h4 style="color: var(--primary); margin-bottom: 1rem;">📧 Contact</h4>
+                    
+                    {% if request.user.profile == profile %}
+                        <p><strong>Email:</strong></p>
+                        <p>{{ profile.user.email }}</p>
+                        
+                        <p style="margin-top: 1rem;"><strong>Username:</strong></p>
+                        <p>{{ profile.user.username }}</p>
+                    {% else %}
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            Contact this user by creating a barter request on one of their listings.
+                        </p>
+                        <a href="/browse/" class="btn btn-full mt-1">Browse {{ profile.user.get_short_name|default:profile.user.username }}'s Listings</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Stats Card -->
+            <div class="card mt-2">
+                <h4 style="color: var(--primary); margin-bottom: 1rem;">📊 Stats</h4>
+                
+                <div style="background: var(--light); padding: 0.75rem; border-radius: 8px; margin-bottom: 0.75rem;">
+                    <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Completed Transactions</p>
+                    <p style="margin: 0; font-size: 1.5rem; font-weight: bold; color: var(--primary);">{{ transactions_completed }}</p>
+                </div>
+                
+                <div style="background: var(--light); padding: 0.75rem; border-radius: 8px; margin-bottom: 0.75rem;">
+                    <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Active Listings</p>
+                    <p style="margin: 0; font-size: 1.5rem; font-weight: bold; color: var(--success);">{{ active_listings }}</p>
+                </div>
+                
+                <div style="background: var(--light); padding: 0.75rem; border-radius: 8px;">
+                    <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Member Since</p>
+                    <p style="margin: 0; font-size: 0.95rem;">{{ profile.created_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+
+            <!-- Edit Profile Button -->
+            {% if request.user.profile == profile %}
+                <a href="/profile/edit/" class="btn btn-primary btn-full mt-2">✏️ Edit Profile</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - SkillBarter{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <a href="/profile/{{ request.user.username }}/" class="btn btn-outline mb-2">← Back to Profile</a>
+
+    <div class="card">
+        <h2 style="color: var(--primary); margin-bottom: 1.5rem;">Edit Your Profile</h2>
+
+        <!-- Display form errors -->
+        {% if form.non_field_errors %}
+            <div style="background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <strong>Error</strong>
+                {% for error in form.non_field_errors %}
+                    <p style="margin: 0.5rem 0;">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- First Name -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_first_name" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">First Name</label>
+                <input type="text" name="first_name" id="id_first_name" placeholder="Your first name"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box;"
+                    value="{{ user.first_name }}">
+            </div>
+
+            <!-- Last Name -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_last_name" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Last Name</label>
+                <input type="text" name="last_name" id="id_last_name" placeholder="Your last name"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box;"
+                    value="{{ user.last_name }}">
+            </div>
+
+            <!-- Email -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_email" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Email</label>
+                <input type="email" name="email" id="id_email" placeholder="your.email@example.com"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box;"
+                    value="{{ user.email }}">
+                {% if form.email.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">
+                        {% for error in form.email.errors %}{{ error }}{% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Bio -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_bio" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Bio</label>
+                <textarea name="bio" id="id_bio" placeholder="Tell other users about yourself..." rows="4"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box; font-family: inherit;">{{ profile.bio }}</textarea>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Max 500 characters</p>
+                {% if form.bio.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">
+                        {% for error in form.bio.errors %}{{ error }}{% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Location -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_location" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Location</label>
+                <input type="text" name="location" id="id_location" placeholder="City, Country" 
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box;"
+                    value="{{ profile.location }}">
+                {% if form.location.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">
+                        {% for error in form.location.errors %}{{ error }}{% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Skills Selection -->
+            <div style="margin-bottom: 2rem;">
+                <label for="id_skills" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Skills</label>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Select all skills you have (hold Ctrl/Cmd to select multiple)</p>
+                <select name="skills" id="id_skills" multiple
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box; min-height: 150px;">
+                    {% for skill in all_skills %}
+                        <option value="{{ skill.id }}" {% if skill in profile.skills.all %}selected{% endif %}>
+                            {{ skill.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if form.skills.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">
+                        {% for error in form.skills.errors %}{{ error }}{% endfor %}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Submit and Cancel Buttons -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <a href="/profile/{{ user.username }}/" class="btn btn-outline" style="text-align: center;">Cancel</a>
+                <button type="submit" class="btn btn-primary">✓ Save Changes</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Password Change Section -->
+    <div class="card mt-2">
+        <h4 style="color: var(--primary); margin-bottom: 1rem;">🔐 Change Password</h4>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">For security reasons, password changes are handled separately.</p>
+        <a href="/change-password/" class="btn">Change Password</a>
+    </div>
+</div>
+{% endblock %}

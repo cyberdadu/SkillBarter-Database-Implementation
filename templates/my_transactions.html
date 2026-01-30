@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Transactions - SkillBarter{% endblock %}
+
+{% block content %}
+<h2>My Transactions</h2>
+<p class="text-muted">View your barter requests and exchanges</p>
+
+<!-- Requests Made -->
+<h3 style="color: var(--primary); margin-top: 2rem; margin-bottom: 1rem;">
+    📤 Requests I Made ({{ requests_made.count }})
+</h3>
+
+{% if requests_made %}
+    <div class="card">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--light); background: var(--light);">
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Listing</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Creator</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Status</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Requested</th>
+                    <th style="padding: 1rem; text-align: center; color: var(--primary);">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in requests_made %}
+                    <tr style="border-bottom: 1px solid var(--light);">
+                        <td style="padding: 1rem;">
+                            <strong>{{ transaction.listing.title|truncatewords:4 }}</strong>
+                        </td>
+                        <td style="padding: 1rem;">
+                            {{ transaction.listing.creator.display_name }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            <span class="badge {% if transaction.status == 'accepted' %}badge-accepted{% elif transaction.status == 'completed' %}badge-completed{% elif transaction.status == 'cancelled' %}badge-cancelled{% elif transaction.status == 'requested' %}badge-requested{% else %}badge-ongoing{% endif %}">
+                                {{ transaction.get_status_display }}
+                            </span>
+                        </td>
+                        <td style="padding: 1rem;">
+                            {{ transaction.created_at|date:"M d, Y" }}
+                        </td>
+                        <td style="padding: 1rem; text-align: center;">
+                            <a href="/transaction/{{ transaction.id }}/" class="btn btn-small">Details</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card" style="padding: 2rem; text-align: center; background: var(--light);">
+        <p class="text-muted">You haven't made any requests yet</p>
+        <a href="/browse/" class="btn mt-1">Browse Listings</a>
+    </div>
+{% endif %}
+
+<!-- Requests Received -->
+<h3 style="color: var(--primary); margin-top: 3rem; margin-bottom: 1rem;">
+    📥 Requests I Received ({{ requests_received.count }})
+</h3>
+
+{% if requests_received %}
+    <div class="card">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--light); background: var(--light);">
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Requester</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">For Listing</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Status</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Received</th>
+                    <th style="padding: 1rem; text-align: center; color: var(--primary);">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in requests_received %}
+                    <tr style="border-bottom: 1px solid var(--light);">
+                        <td style="padding: 1rem;">
+                            <strong>{{ transaction.requester.display_name }}</strong>
+                        </td>
+                        <td style="padding: 1rem;">
+                            {{ transaction.listing.title|truncatewords:4 }}
+                        </td>
+                        <td style="padding: 1rem;">
+                            <span class="badge {% if transaction.status == 'accepted' %}badge-accepted{% elif transaction.status == 'completed' %}badge-completed{% elif transaction.status == 'cancelled' %}badge-cancelled{% elif transaction.status == 'requested' %}badge-requested{% else %}badge-ongoing{% endif %}">
+                                {{ transaction.get_status_display }}
+                            </span>
+                        </td>
+                        <td style="padding: 1rem;">
+                            {{ transaction.created_at|date:"M d, Y" }}
+                        </td>
+                        <td style="padding: 1rem; text-align: center;">
+                            <a href="/transaction/{{ transaction.id }}/" class="btn btn-small">Details</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card" style="padding: 2rem; text-align: center; background: var(--light);">
+        <p class="text-muted">No one has requested your listings yet</p>
+        <p class="text-muted" style="font-size: 0.9rem;">Make sure your listings are marked as "Active" for people to find them</p>
+    </div>
+{% endif %}
+{% endblock %}

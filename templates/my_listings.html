@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}My Listings - SkillBarter{% endblock %}
+
+{% block content %}
+<h2>My Listings</h2>
+<p class="text-muted">Manage your skill listings and view requests</p>
+
+<!-- Create New Listing Button -->
+<div style="margin-bottom: 2rem;">
+    <a href="/create-listing/" class="btn btn-secondary">+ Create New Listing</a>
+</div>
+
+<!-- Listings Table -->
+{% if listings %}
+    <div class="card">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--light); background: var(--light);">
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Title</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Offering</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Seeking</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Status</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Requests</th>
+                    <th style="padding: 1rem; text-align: center; color: var(--primary);">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for listing in listings %}
+                    <tr style="border-bottom: 1px solid var(--light);">
+                        <td style="padding: 1rem;">
+                            <strong>{{ listing.title|truncatewords:5 }}</strong>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <span class="badge badge-primary">{{ listing.offered_skill.name }}</span>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <span class="badge badge-primary">{{ listing.desired_skill.name }}</span>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <span class="badge {% if listing.status == 'active' %}badge-active{% elif listing.status == 'pending' %}badge-pending{% else %}badge-completed{% endif %}">
+                                {{ listing.get_status_display }}
+                            </span>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <strong>{{ listing.transactions.count }}</strong> requests
+                        </td>
+                        <td style="padding: 1rem; text-align: center;">
+                            <a href="/listing/{{ listing.id }}/" class="btn btn-small">View</a>
+                            <a href="/listing/{{ listing.id }}/edit/" class="btn btn-small">Edit</a>
+                            <a href="/listing/{{ listing.id }}/delete/" class="btn btn-small" onclick="return confirm('Are you sure?');">Delete</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="card text-center" style="padding: 3rem;">
+        <p style="font-size: 1.2rem; color: var(--primary);">No listings yet</p>
+        <p class="text-muted">Create your first listing to start exchanging skills</p>
+        <a href="/create-listing/" class="btn mt-2">Create Listing</a>
+    </div>
+{% endif %}
+{% endblock %}

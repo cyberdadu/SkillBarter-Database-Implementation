@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Listing - SkillBarter{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 3rem auto;">
+    <div class="card" style="border-left: 4px solid #dc3545;">
+        <h2 style="color: #dc3545; margin-bottom: 1rem;">⚠️ Delete Listing?</h2>
+        
+        <div style="background: #f8d7da; border: 1px solid #f5c6cb; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+            <p style="color: #721c24; margin: 0;">
+                <strong>Warning:</strong> You are about to permanently delete the following listing. This action cannot be undone.
+            </p>
+        </div>
+
+        <!-- Listing Preview -->
+        <div style="background: var(--light); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+            <h3 style="color: var(--primary); margin: 0 0 0.5rem 0;">{{ listing.title }}</h3>
+            
+            <div style="margin: 1rem 0;">
+                <p style="margin: 0.25rem 0; color: var(--text-muted);">
+                    <strong>Offering:</strong> {{ listing.offered_skill.name }}
+                </p>
+                <p style="margin: 0.25rem 0; color: var(--text-muted);">
+                    <strong>Seeking:</strong> {{ listing.desired_skill.name }}
+                </p>
+                <p style="margin: 0.25rem 0; color: var(--text-muted);">
+                    <strong>Status:</strong> <span class="badge" style="background: 
+                        {% if listing.status == 'active' %}var(--success){% elif listing.status == 'pending' %}var(--warning){% else %}#ccc{% endif %};
+                        color: white;">{{ listing.get_status_display }}</span>
+                </p>
+            </div>
+
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+                Posted {{ listing.created_at|date:"M d, Y" }}
+            </p>
+        </div>
+
+        <!-- Consequences -->
+        <div style="background: var(--light); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+            <h4 style="color: var(--text); margin-top: 0;">What will happen:</h4>
+            <ul style="margin: 0.5rem 0; padding-left: 1.5rem;">
+                <li style="margin: 0.5rem 0;">This listing will be removed from the browse page</li>
+                <li style="margin: 0.5rem 0;">All pending barter requests will be automatically cancelled</li>
+                <li style="margin: 0.5rem 0;">Other users cannot view this listing anymore</li>
+                <li style="margin: 0.5rem 0;">This action is permanent and irreversible</li>
+            </ul>
+        </div>
+
+        <!-- Confirmation Form -->
+        <form method="post" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            {% csrf_token %}
+            
+            <a href="/listing/{{ listing.id }}/" class="btn btn-outline" style="text-align: center;">Cancel</a>
+            <button type="submit" class="btn" style="background: #dc3545; color: white; border: none;">
+                ✓ Delete Permanently
+            </button>
+        </form>
+
+        <!-- Safety Link -->
+        <div style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--light);">
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Changed your mind?</p>
+            <a href="/listing/{{ listing.id }}/" class="btn btn-outline" style="text-decoration: none;">Go Back</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

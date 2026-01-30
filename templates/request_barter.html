@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Barter - SkillBarter{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 3rem auto;">
+    <div class="card">
+        <h2 style="color: var(--primary); margin-bottom: 2rem;">Request a Barter</h2>
+
+        <!-- Listing Summary -->
+        <div style="background: var(--light); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+            <h3 style="color: var(--primary); margin: 0 0 1rem 0;">{{ listing.title }}</h3>
+            
+            <div style="margin: 1rem 0;">
+                <p style="margin: 0.5rem 0; color: var(--text-muted);">
+                    <strong>Offered:</strong> {{ listing.offered_skill.name }}
+                </p>
+                <p style="margin: 0.5rem 0; color: var(--text-muted);">
+                    <strong>Sought:</strong> {{ listing.desired_skill.name }}
+                </p>
+            </div>
+
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+                Posted by <strong>{{ listing.creator.user.get_full_name|default:listing.creator.user.username }}</strong>
+            </p>
+        </div>
+
+        <!-- Confirmation Info -->
+        <div style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+            <p style="margin: 0;">
+                <strong>✓ You have the {{ listing.desired_skill.name }} skill</strong>
+            </p>
+            <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem;">
+                Click "Confirm Request" to let {{ listing.creator.user.first_name|default:listing.creator.user.username }} know you're interested in bartering.
+            </p>
+        </div>
+
+        <!-- Confirmation Form -->
+        <form method="post">
+            {% csrf_token %}
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <a href="/listing/{{ listing.id }}/" class="btn btn-outline" style="text-align: center;">Cancel</a>
+                <button type="submit" class="btn btn-primary">✓ Confirm Request</button>
+            </div>
+        </form>
+
+        <!-- Additional Info -->
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--light); font-size: 0.9rem;">
+            <p style="color: var(--text-muted); margin: 0 0 0.5rem 0;">
+                <strong>What happens next:</strong>
+            </p>
+            <ul style="margin: 0; padding-left: 1.5rem; color: var(--text-muted);">
+                <li>The listing creator will see your request</li>
+                <li>They can accept or decline your request</li>
+                <li>Once accepted, you can arrange the details</li>
+                <li>You can track your requests in "My Transactions"</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

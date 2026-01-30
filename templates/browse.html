@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Listings - SkillBarter{% endblock %}
+
+{% block content %}
+<h2>Browse Skill Listings</h2>
+<p class="text-muted">Find skills you want to learn and offer your expertise</p>
+
+<!-- Filters -->
+<div class="card mb-3">
+    <form method="get" class="form">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+                <label>Search</label>
+                <input type="text" name="search" placeholder="Search listings..." value="{{ request.GET.search }}">
+            </div>
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status">
+                    <option value="">All Statuses</option>
+                    <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Draft</option>
+                    <option value="closed" {% if request.GET.status == 'closed' %}selected{% endif %}>Closed</option>
+                </select>
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: 1rem;">
+                <button type="submit" class="btn">🔍 Filter</button>
+                <a href="/browse/" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Listings Grid -->
+{% if listings %}
+    <div class="grid">
+        {% for listing in listings %}
+            <div class="listing-card">
+                <div class="listing-card-header">
+                    <h3 style="margin: 0;">{{ listing.title }}</h3>
+                    <small style="opacity: 0.9;">by {{ listing.creator.display_name }}</small>
+                </div>
+                <div class="listing-card-body">
+                    <p>{{ listing.description|truncatewords:20 }}</p>
+                    
+                    <div style="margin-top: 1rem;">
+                        <div style="margin-bottom: 1rem;">
+                            <strong style="color: var(--primary);">Offering:</strong>
+                            <span class="badge badge-primary">{{ listing.offered_skill.name }}</span>
+                        </div>
+                        <div>
+                            <strong style="color: var(--secondary);">Seeking:</strong>
+                            <span class="badge badge-primary">{{ listing.desired_skill.name }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="listing-card-footer">
+                    <div>
+                        <span class="badge {% if listing.status == 'active' %}badge-active{% elif listing.status == 'pending' %}badge-pending{% else %}badge-completed{% endif %}">
+                            {{ listing.get_status_display }}
+                        </span>
+                    </div>
+                    <a href="/listing/{{ listing.id }}/" class="btn btn-small">View Details</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card text-center" style="padding: 3rem;">
+        <p style="font-size: 1.2rem; color: var(--primary);">No listings found</p>
+        <p class="text-muted">Try adjusting your filters or create your own listing</p>
+        <a href="/create-listing/" class="btn mt-2">Create Listing</a>
+    </div>
+{% endif %}
+
+<!-- Create Button -->
+<div class="text-center mt-3">
+    <a href="/create-listing/" class="btn btn-secondary">+ Create New Listing</a>
+</div>
+{% endblock %}

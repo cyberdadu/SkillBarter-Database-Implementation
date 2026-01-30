@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ listing.title }} - SkillBarter{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="listing-card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; margin: -2rem -2rem 2rem -2rem; border-radius: 10px 10px 0 0;">
+        <h1 style="color: white; margin: 0; margin-bottom: 1rem;">{{ listing.title }}</h1>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span class="badge" style="background: 
+                    {% if listing.status == 'active' %}var(--success){% elif listing.status == 'draft' %}var(--warning){% else %}#ccc{% endif %};
+                    color: white; padding: 0.5rem 1rem; font-size: 1rem;">
+                    {{ listing.get_status_display }}
+                </span>
+            </div>
+            <small style="opacity: 0.9;">Posted on {{ listing.created_at|date:"M d, Y" }}</small>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <!-- Left Column -->
+        <div>
+            <h3 style="color: var(--primary); margin-bottom: 1rem;">📝 Description</h3>
+            <p style="line-height: 1.8;">{{ listing.description }}</p>
+            
+            <div style="margin-top: 2rem;">
+                <h3 style="color: var(--primary); margin-bottom: 1rem;">🎯 Skills Exchange</h3>
+                <div style="background: var(--light); padding: 1.5rem; border-radius: 8px;">
+                    <div style="margin-bottom: 1.5rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 0.5rem;">What's Being Offered</h4>
+                        <span class="badge badge-primary" style="padding: 0.5rem 1rem; font-size: 1rem;">
+                            {{ listing.offered_skill.name }}
+                        </span>
+                        <p class="text-muted" style="margin-top: 0.5rem; font-size: 0.9rem;">
+                            {{ listing.offered_skill.description }}
+                        </p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">What's Being Sought</h4>
+                        <span class="badge badge-primary" style="padding: 0.5rem 1rem; font-size: 1rem;">
+                            {{ listing.desired_skill.name }}
+                        </span>
+                        <p class="text-muted" style="margin-top: 0.5rem; font-size: 0.9rem;">
+                            {{ listing.desired_skill.description }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column -->
+        <div>
+            <div class="card" style="box-shadow: none; border: 2px solid var(--light);">
+                <h3 style="color: var(--primary); margin-bottom: 1.5rem;">Creator Profile</h3>
+                
+                <div style="text-align: center;">
+                    <div style="width: 120px; height: 120px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                        👤
+                    </div>
+                    <h2 style="margin-bottom: 0.5rem;">{{ listing.creator.display_name }}</h2>
+                    <div style="margin-bottom: 1rem;">
+                        <span class="rating" style="font-size: 1.5rem;">
+                            {% widthratio listing.creator.rating 5 100 %}% ⭐ 
+                        </span>
+                        <p class="text-muted">Rating: {{ listing.creator.rating }}/5.0</p>
+                    </div>
+                </div>
+                
+                {% if listing.creator.location %}
+                    <p style="margin-bottom: 0.5rem;"><strong>📍 Location:</strong> {{ listing.creator.location }}</p>
+                {% endif %}
+                
+                {% if listing.creator.bio %}
+                    <p style="margin-top: 1rem; line-height: 1.6; background: var(--light); padding: 1rem; border-radius: 8px;">
+                        <strong>Bio:</strong><br>
+                        {{ listing.creator.bio }}
+                    </p>
+                {% endif %}
+                
+                {% if listing.creator.skills.all %}
+                    <div style="margin-top: 1rem;">
+                        <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Skills</h4>
+                        <div class="skills-list">
+                            {% for skill in listing.creator.skills.all %}
+                                <span class="badge badge-primary">{{ skill.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <div style="margin-top: 1.5rem;">
+                    {% if user.is_authenticated and user.profile != listing.creator %}
+                        <a href="/request-barter/{{ listing.id }}/" class="btn btn-block btn-secondary">Request Barter</a>
+                    {% elif not user.is_authenticated %}
+                        <a href="/login/" class="btn btn-block">Login to Request Barter</a>
+                    {% else %}
+                        <p class="text-center text-muted">This is your listing</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transactions -->
+{% if listing.transactions.all %}
+    <div class="card mt-3">
+        <div class="card-header">
+            <h3>Transaction Requests ({{ listing.transactions.count }})</h3>
+        </div>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--light);">
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Requester</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Status</th>
+                    <th style="padding: 1rem; text-align: left; color: var(--primary);">Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in listing.transactions.all %}
+                    <tr style="border-bottom: 1px solid var(--light);">
+                        <td style="padding: 1rem;">{{ transaction.requester.display_name }}</td>
+                        <td style="padding: 1rem;">
+                            <span class="badge" style="background: 
+                                {% if transaction.status == 'accepted' %}var(--success){% elif transaction.status == 'completed' %}var(--success){% elif transaction.status == 'cancelled' %}#ccc{% else %}var(--warning){% endif %};
+                                color: white;">
+                                {{ transaction.get_status_display }}
+                            </span>
+                        </td>
+                        <td style="padding: 1rem;">{{ transaction.created_at|date:"M d, Y" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+
+<!-- Back Link -->
+<div style="margin-top: 2rem;">
+    <a href="/browse/" class="btn">← Back to Browse</a>
+</div>
+{% endblock %}

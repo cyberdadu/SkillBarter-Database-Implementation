@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Transaction Details - SkillBarter{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <a href="/my-transactions/" class="btn btn-outline mb-2">← Back to Transactions</a>
+
+    <h2>Transaction Details</h2>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+        <!-- Listing Info -->
+        <div class="card">
+            <h4 style="color: var(--primary); margin-bottom: 1rem;">📋 Listing</h4>
+            <h3>{{ transaction.listing.title }}</h3>
+            <p class="text-muted">Posted by {{ transaction.listing.creator.display_name }}</p>
+            
+            <div style="background: var(--light); padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                <p><strong>Offering:</strong> {{ transaction.listing.offered_skill.name }}</p>
+                <p><strong>Seeking:</strong> {{ transaction.listing.desired_skill.name }}</p>
+                <p style="margin-top: 0.5rem;"><strong>Status:</strong> 
+                    <span class="badge" style="background: 
+                        {% if transaction.listing.status == 'active' %}var(--success){% elif transaction.listing.status == 'pending' %}var(--warning){% else %}#ccc{% endif %};
+                        color: white;">
+                        {{ transaction.listing.get_status_display }}
+                    </span>
+                </p>
+            </div>
+
+            <a href="/listing/{{ transaction.listing.id }}/" class="btn btn-full">View Full Listing</a>
+        </div>
+
+        <!-- Transaction Status -->
+        <div class="card">
+            <h4 style="color: var(--primary); margin-bottom: 1rem;">⚡ Transaction Status</h4>
+            
+            <div style="background: var(--light); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                <p style="margin-bottom: 0.5rem;"><strong>Current Status:</strong></p>
+                <span class="badge {% if transaction.status == 'accepted' %}badge-accepted{% elif transaction.status == 'completed' %}badge-completed{% elif transaction.status == 'cancelled' %}badge-cancelled{% elif transaction.status == 'requested' %}badge-requested{% else %}badge-ongoing{% endif %}" style="display: inline-block; padding: 0.5rem 1rem; font-size: 1.1rem;">
+                    {{ transaction.get_status_display }}
+                </span>
+            </div>
+
+            <div style="background: var(--light); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                <p style="margin-bottom: 0.25rem;"><strong>Requester:</strong></p>
+                <p class="text-muted">{{ transaction.requester.display_name }}</p>
+                
+                <p style="margin-top: 1rem; margin-bottom: 0.25rem;"><strong>Listing Owner:</strong></p>
+                <p class="text-muted">{{ transaction.listing.creator.display_name }}</p>
+                
+                <p style="margin-top: 1rem; margin-bottom: 0.25rem;"><strong>Requested:</strong></p>
+                <p class="text-muted">{{ transaction.created_at|date:"M d, Y \a\t H:i" }}</p>
+            </div>
+
+            <!-- Status Update Buttons (Only for listing owner) -->
+            {% if user.profile == transaction.listing.creator and transaction.status == 'requested' %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                    <form method="post" action="/transaction/{{ transaction.id }}/update/">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="accepted">
+                        <button type="submit" class="btn btn-success btn-full">✓ Accept</button>
+                    </form>
+                    <form method="post" action="/transaction/{{ transaction.id }}/update/">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="cancelled">
+                        <button type="submit" class="btn btn-outline btn-full">✗ Decline</button>
+                    </form>
+                </div>
+            {% elif user.profile == transaction.listing.creator and transaction.status == 'accepted' %}
+                <form method="post" action="/transaction/{{ transaction.id }}/update/">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="completed">
+                    <button type="submit" class="btn btn-success btn-full">✓ Mark as Completed</button>
+                </form>
+            {% elif user.profile == transaction.requester and transaction.status == 'accepted' %}
+                <form method="post" action="/transaction/{{ transaction.id }}/update/">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="completed">
+                    <button type="submit" class="btn btn-success btn-full">✓ Confirm Completed</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Status Timeline -->
+    <div class="card mt-2">
+        <h4 style="color: var(--primary); margin-bottom: 1rem;">📅 Timeline</h4>
+        
+        <div style="position: relative; padding-left: 2rem;">
+            <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--primary);"></div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <div style="position: absolute; left: -6px; top: 0; width: 14px; height: 14px; background: var(--success); border-radius: 50%;"></div>
+                <strong>Requested</strong>
+                <p class="text-muted">{{ transaction.created_at|date:"M d, Y \a\t H:i" }}</p>
+            </div>
+            
+            {% if transaction.status != 'requested' %}
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="position: absolute; left: -6px; top: 5rem; width: 14px; height: 14px; background: var(--warning); border-radius: 50%;"></div>
+                    <strong>{{ transaction.get_status_display }}</strong>
+                    <p class="text-muted">{{ transaction.updated_at|date:"M d, Y \a\t H:i" }}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

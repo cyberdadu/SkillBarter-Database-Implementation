@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - SkillBarter{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 3rem auto;">
+    <div class="card">
+        <h2 style="text-align: center; color: var(--primary); margin-bottom: 0.5rem;">Welcome Back!</h2>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;">Sign in to your account</p>
+
+        <!-- Display error messages -->
+        {% if form.non_field_errors %}
+            <div style="background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <strong>Login Failed</strong>
+                {% for error in form.non_field_errors %}
+                    <p style="margin: 0.5rem 0;">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Username Field -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_username" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Username</label>
+                <input type="text" name="username" id="id_username" placeholder="Enter your username" required 
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box;"
+                    {% if form.username.value %}value="{{ form.username.value }}"{% endif %}>
+                {% if form.username.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">{{ form.username.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Password Field -->
+            <div style="margin-bottom: 1.5rem;">
+                <label for="id_password" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">Password</label>
+                <input type="password" name="password" id="id_password" placeholder="Enter your password" required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--light); border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                {% if form.password.errors %}
+                    <p style="color: #dc3545; font-size: 0.9rem; margin-top: 0.5rem;">{{ form.password.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary btn-full" style="padding: 0.75rem; font-size: 1rem; margin-bottom: 1rem;">
+                Sign In
+            </button>
+        </form>
+
+        <!-- Sign Up Link -->
+        <div style="text-align: center; padding-top: 1.5rem; border-top: 1px solid var(--light);">
+            <p style="color: var(--text-muted);">Don't have an account? 
+                <a href="/register/" style="color: var(--primary); text-decoration: none; font-weight: 500;">Sign up here</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Test Account Info (remove in production) -->
+    <div style="background: var(--light); padding: 1rem; border-radius: 8px; margin-top: 2rem; font-size: 0.9rem;">
+        <p style="margin: 0; color: var(--text-muted);"><strong>Demo Account:</strong></p>
+        <p style="margin: 0.25rem 0;">Username: <code style="background: white; padding: 0.25rem 0.5rem; border-radius: 4px;">alice</code></p>
+        <p style="margin: 0.25rem 0;">Password: <code style="background: white; padding: 0.25rem 0.5rem; border-radius: 4px;">password123</code></p>
+    </div>
+</div>
+{% endblock %}
